@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  BookMarked,
   Eye,
   EyeOff,
   ArrowRight,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Book, UserRole } from '../types/library';
 import { BookCover } from './BookCover';
+import { BrandLogo } from './BrandLogo';
 
 interface AuthViewProps {
   onLogin: (email: string, password: string) => { ok: boolean; message?: string };
@@ -144,9 +144,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
       <div className="lg:w-[54%] bg-[#004969] text-[#F2F6F9] p-8 sm:p-10 lg:p-12 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#019B97] flex items-center justify-center text-white shrink-0">
-              <BookMarked className="w-5 h-5" />
-            </div>
+            <BrandLogo size="md" className="!border-white/20" />
             <span className="font-serif text-2xl font-semibold tracking-tight text-white">
               Ilmie Library
             </span>

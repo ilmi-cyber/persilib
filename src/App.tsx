@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   X,
-  BookMarked,
   RotateCcw,
   CheckCircle2,
   AlertCircle,
@@ -26,6 +25,7 @@ import {
   UserRole,
 } from './types/library';
 import {
+  ADMIN_AVATAR_URL,
   INITIAL_ACTIVITIES,
   INITIAL_BOOKS,
   INITIAL_TRANSACTIONS,
@@ -51,6 +51,7 @@ import {
 } from './components/BookModals';
 import { UserAvatar } from './components/UserAvatar';
 import { AvatarUploadModal } from './components/AvatarUploadModal';
+import { BrandLogo } from './components/BrandLogo';
 
 const STORAGE_KEYS = {
   users: 'ilmie_lib_v1_users',
@@ -99,8 +100,19 @@ interface ToastMessage {
   tone: 'success' | 'error';
 }
 
+function loadMergedUsers(): User[] {
+  const stored = loadStored<User[] | null>(STORAGE_KEYS.users, null);
+  if (!stored || stored.length === 0) return INITIAL_USERS;
+  return stored.map((u) => {
+    if (u.id === 'usr-admin-1' && !u.avatarUrl) {
+      return { ...u, avatarUrl: ADMIN_AVATAR_URL };
+    }
+    return u;
+  });
+}
+
 export default function App() {
-  const [users, setUsers] = useState<User[]>(() => loadStored(STORAGE_KEYS.users, INITIAL_USERS));
+  const [users, setUsers] = useState<User[]>(() => loadMergedUsers());
   const [books, setBooks] = useState<Book[]>(() => loadMergedBooks());
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     loadStored(STORAGE_KEYS.transactions, INITIAL_TRANSACTIONS)
@@ -571,9 +583,7 @@ export default function App() {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#D3DBE2] z-30">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-[#D3DBE2]">
-          <div className="w-8 h-8 rounded-lg bg-[#004969] text-[#B1D8FF] flex items-center justify-center shrink-0">
-            <BookMarked className="w-4 h-4" />
-          </div>
+          <BrandLogo size="sm" />
           <span className="font-serif text-lg font-semibold text-[#004969] whitespace-nowrap">
             Ilmie Library
           </span>
@@ -660,9 +670,7 @@ export default function App() {
           <aside className="relative w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#D3DBE2] z-10">
             <div className="h-16 px-5 flex items-center justify-between border-b border-[#D3DBE2]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#004969] text-[#B1D8FF] flex items-center justify-center">
-                  <BookMarked className="w-4 h-4" />
-                </div>
+                <BrandLogo size="sm" />
                 <span className="font-serif text-lg font-semibold text-[#004969]">
                   Ilmie Library
                 </span>
@@ -855,6 +863,7 @@ export default function App() {
           {activeNav === 'dashboard' &&
             (isAdmin ? (
               <AdminDashboard
+                currentUser={currentUser}
                 books={books}
                 users={users}
                 transactions={transactions}
@@ -871,6 +880,7 @@ export default function App() {
                   setBookFormOpen(true);
                 }}
                 onSelectBook={setDetailBook}
+                onOpenAvatarModal={() => setAvatarTargetUserId(currentUser.id)}
               />
             ) : (
               <MemberDashboard

@@ -45,6 +45,9 @@ export const COVER_ASSETS = {
   literature: '/src/assets/images/cover_literature_book_1795675205176.jpg',
 };
 
+export const ADMIN_AVATAR_URL =
+  '/assets/aistudio/WhatsApp_Image_2026-08-04_at_3.12.27_PM_b50656db.jpeg';
+
 export const INITIAL_USERS: User[] = [
   {
     id: 'usr-admin-1',
@@ -57,6 +60,7 @@ export const INITIAL_USERS: User[] = [
     phone: '0812-8490-1120',
     joinedAt: daysFromNow(-420),
     isActive: true,
+    avatarUrl: ADMIN_AVATAR_URL,
   },
   {
     id: 'usr-mem-1',

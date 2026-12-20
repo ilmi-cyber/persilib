@@ -25,6 +25,9 @@ function getInitials(name: string): string {
 export const UserAvatar: React.FC<UserAvatarProps> = ({ user, size = 'sm', className = '' }) => {
   const [imgFailed, setImgFailed] = useState(false);
 
+  const isDefaultPortrait =
+    user.avatarUrl === '/assets/aistudio/WhatsApp_Image_2026-08-04_at_3.12.27_PM_b50656db.jpeg';
+
   if (user.avatarUrl && !imgFailed) {
     return (
       <div
@@ -34,7 +37,14 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({ user, size = 'sm', class
           src={user.avatarUrl}
           alt={`Foto profil ${user.name}`}
           onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover object-center"
+          className={`w-full h-full object-cover ${
+            isDefaultPortrait ? 'scale-[2.25]' : 'object-center'
+          }`}
+          style={
+            isDefaultPortrait
+              ? { objectPosition: '46% 31%', transformOrigin: '46% 31%' }
+              : undefined
+          }
         />
       </div>
     );

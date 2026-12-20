@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Plus,
   ArrowUpRight,
+  Camera,
 } from 'lucide-react';
 import {
   ActivityLog,
@@ -31,8 +32,10 @@ import {
 } from '../utils/libraryHelpers';
 import { BorrowingChart, CategoryDistributionChart } from './Charts';
 import { BookCover } from './BookCover';
+import { UserAvatar } from './UserAvatar';
 
 interface AdminDashboardProps {
+  currentUser: User;
   books: Book[];
   users: User[];
   transactions: Transaction[];
@@ -43,9 +46,11 @@ interface AdminDashboardProps {
   onOpenNewBorrow: () => void;
   onOpenAddBook: () => void;
   onSelectBook: (book: Book) => void;
+  onOpenAvatarModal: () => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  currentUser,
   books,
   users,
   transactions,
@@ -56,6 +61,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onOpenNewBorrow,
   onOpenAddBook,
   onSelectBook,
+  onOpenAvatarModal,
 }) => {
   const stats = useMemo(() => {
     const totalTitles = books.length;
@@ -126,15 +132,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+      {/* Page Header with Pustakawan Portrait */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#004969]">
-            Ringkasan Perpustakaan
-          </h1>
-          <p className="text-sm text-[#3D5A6C] mt-1">
-            Pantau sirkulasi buku, keterlambatan, dan performa koleksi secara real-time.
-          </p>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={onOpenAvatarModal}
+            title="Ubah foto profil pustakawan"
+            className="relative group cursor-pointer shrink-0 rounded-full"
+          >
+            <UserAvatar user={currentUser} size="lg" />
+            <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-[#004969] text-white flex items-center justify-center border-2 border-[#F2F6F9] group-hover:bg-[#019B97] transition-colors">
+              <Camera className="w-3 h-3" />
+            </span>
+          </button>
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#004969]">
+              Ringkasan Perpustakaan
+            </h1>
+            <p className="text-sm text-[#3D5A6C] mt-0.5">
+              Pustakawan: <span className="font-medium text-[#00364F]">{currentUser.name}</span> ·
+              Pantau sirkulasi buku, keterlambatan, dan koleksi real-time.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
