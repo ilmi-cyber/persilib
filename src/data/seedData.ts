@@ -10,10 +10,12 @@ import {
 } from '../types/library';
 
 export const BOOK_CATEGORIES: BookCategory[] = [
+  'Sastra & Fiksi',
   'Filsafat & Pemikiran',
+  'Agama & Spiritual',
+  'Pendidikan & Akademik',
   'Arsitektur & Desain',
   'Sains & Teknologi',
-  'Sastra & Fiksi',
   'Sejarah & Budaya',
   'Ekonomi & Manajemen',
 ];
@@ -32,6 +34,11 @@ function minutesAgo(mins: number): string {
 }
 
 export const COVER_ASSETS = {
+  bumiManusia: '/assets/aistudio/image_68a79871.png',
+  lautBercerita: '/assets/aistudio/image_4bf9aafe.png',
+  filosofiTeras: '/assets/aistudio/image_78af47d0.png',
+  tuntunanShalat: '/assets/aistudio/image_97926c57.png',
+  stepByStepSkripsi: '/assets/aistudio/image_55481722.png',
   philosophy: '/src/assets/images/cover_philosophy_book_1795675202711.jpg',
   architecture: '/src/assets/images/cover_architecture_book_1795675204225.jpg',
   science: '/src/assets/images/cover_science_book_1795675205091.jpg',
@@ -126,6 +133,108 @@ export const INITIAL_USERS: User[] = [
 ];
 
 export const INITIAL_BOOKS: Book[] = [
+  // 5 Koleksi Buku Terbaru
+  {
+    id: 'bk-new-01',
+    isbn: '978-979-973-123-4',
+    title: 'Bumi Manusia',
+    author: 'Pramoedya Ananta Toer',
+    publisher: 'Lentera Dipantara',
+    year: 2005,
+    category: 'Sastra & Fiksi',
+    shelfLocation: 'Rak Utama-01',
+    totalStock: 8,
+    availableStock: 6,
+    status: BookStatus.TERSEDIA,
+    pages: 535,
+    language: 'Indonesia',
+    description:
+      'Berlatar di Hindia Belanda pada awal abad ke-20, novel ini mengisahkan perjalanan Minke, seorang pemuda pribumi cerdas yang bersekolah di HBS (sekolah elite Belanda). Melalui pertemuannya dengan Nyai Ontosoroh dan putrinya, Annelies, Minke belajar melawan ketidakadilan sistem kolonial, diskriminasi rasial, serta memperjuangkan martabat bangsanya lewat tulisan.',
+    coverImage: COVER_ASSETS.bumiManusia,
+    accentTone: 'ocean',
+    createdAt: daysFromNow(0, 11, 30),
+  },
+  {
+    id: 'bk-new-02',
+    isbn: '978-602-424-694-5',
+    title: 'Laut Bercerita',
+    author: 'Leila S. Chudori',
+    publisher: 'Kepustakaan Populer Gramedia',
+    year: 2017,
+    category: 'Sastra & Fiksi',
+    shelfLocation: 'Rak Utama-02',
+    totalStock: 7,
+    availableStock: 5,
+    status: BookStatus.TERSEDIA,
+    pages: 379,
+    language: 'Indonesia',
+    description:
+      'Novel fiksi sejarah ini mengangkat kisah Biru Laut, seorang mahasiswa sastra dan aktivis pro-demokrasi pada era Orde Baru menjelang Reformasi 1998. Cerita terbagi dalam dua sudut pandang: detik-detik penculikan serta penyiksaan Laut bersama rekan-rekannya, dan penantian panjang keluarganya—terutama sang adik, Asmara Jati—yang terus mencari kejelasan nasib mereka.',
+    coverImage: COVER_ASSETS.lautBercerita,
+    accentTone: 'cerulean',
+    createdAt: daysFromNow(0, 11, 0),
+  },
+  {
+    id: 'bk-new-03',
+    isbn: '978-602-412-518-9',
+    title: 'Filosofi Teras',
+    author: 'Henry Manampiring',
+    publisher: 'Penerbit Buku Kompas',
+    year: 2018,
+    category: 'Filsafat & Pemikiran',
+    shelfLocation: 'Rak Utama-03',
+    totalStock: 6,
+    availableStock: 4,
+    status: BookStatus.TERSEDIA,
+    pages: 346,
+    language: 'Indonesia',
+    description:
+      'Buku pengembangan diri ini memperkenalkan ajaran filsafat Yunani-Romawi kuno, Stoikisme (Filsafat Teras), dengan bahasa santai dan relevan untuk anak muda masa kini. Intinya berfokus pada prinsip dikotomi kendali untuk melatih mental tangguh, meredam emosi negatif, dan berhenti mencemaskan hal-hal di luar kendali diri.',
+    coverImage: COVER_ASSETS.filosofiTeras,
+    accentTone: 'turquoise',
+    createdAt: daysFromNow(0, 10, 30),
+  },
+  {
+    id: 'bk-new-04',
+    isbn: '978-602-796-201-9',
+    title: 'Risalah Tuntunan Shalat Lengkap',
+    author: "Drs. Moh. Rifa'i",
+    publisher: 'PT. Karya Toha Putra',
+    year: 2013,
+    category: 'Agama & Spiritual',
+    shelfLocation: 'Rak Utama-04',
+    totalStock: 9,
+    availableStock: 8,
+    status: BookStatus.TERSEDIA,
+    pages: 128,
+    language: 'Indonesia',
+    description:
+      'Buku pedoman ibadah praktis ini merangkum tata cara bersuci (wudhu dan tayamum), rukun, serta bacaan lengkap sholat fardhu maupun sholat sunnah. Dilengkapi dengan tulisan Arab, transliterasi Latin, terjemahan, serta kumpulan doa dan zikir harian sehingga mudah dipelajari oleh pemula maupun masyarakat umum.',
+    coverImage: COVER_ASSETS.tuntunanShalat,
+    accentTone: 'sky',
+    createdAt: daysFromNow(0, 10, 0),
+  },
+  {
+    id: 'bk-new-05',
+    isbn: '978-623-512-084-2',
+    title: 'Step by Step Skripsimu',
+    author: 'Dr. Ira Mirawati, M.Si.',
+    publisher: 'Pustaka Akademika',
+    year: 2024,
+    category: 'Pendidikan & Akademik',
+    shelfLocation: 'Rak Utama-05',
+    totalStock: 6,
+    availableStock: 5,
+    status: BookStatus.TERSEDIA,
+    pages: 214,
+    language: 'Indonesia',
+    description:
+      'Buku ini disusun sebagai pendamping praktis bagi mahasiswa tingkat akhir untuk menaklukkan proses penyusunan tugas akhir secara bertahap dan anti-stres. Isinya membedah strategi mencari topik penelitian, tips menghadapi dosen pembimbing, teknik penulisan bab demi bab, hingga trik mempersiapkan diri agar sukses melewati sidang skripsi.',
+    coverImage: COVER_ASSETS.stepByStepSkripsi,
+    accentTone: 'ocean',
+    createdAt: daysFromNow(0, 9, 30),
+  },
+  // Koleksi Sebelumnya
   {
     id: 'bk-01',
     isbn: '978-602-424-812-3',
@@ -143,7 +252,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Kajian mendalam mengenai etika diskursif, tanggung jawab intelektual, dan pembentukan ruang publik yang sehat di era transformasi informasi digital.',
     coverImage: COVER_ASSETS.philosophy,
-    accentTone: 'sage',
+    accentTone: 'turquoise',
     createdAt: daysFromNow(-320),
   },
   {
@@ -163,7 +272,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Eksplorasi desain pasif, pencahayaan alami, material batu kapur dan kayu jati berkelanjutan dalam arsitektur kontemporer Indonesia.',
     coverImage: COVER_ASSETS.architecture,
-    accentTone: 'sand',
+    accentTone: 'sky',
     createdAt: daysFromNow(-290),
   },
   {
@@ -183,7 +292,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Menelusuri evolusi instrumen astronomi klasik hingga komputasi orbit modern yang membentuk peta peradaban maritim dunia.',
     coverImage: COVER_ASSETS.science,
-    accentTone: 'espresso',
+    accentTone: 'ocean',
     createdAt: daysFromNow(-275),
   },
   {
@@ -203,7 +312,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Roman kontemplatif tentang ingatan keluarga, arsip surat lama, dan perjalanan pulang seorang peneliti botani ke dataran tinggi Jawa.',
     coverImage: COVER_ASSETS.literature,
-    accentTone: 'sage',
+    accentTone: 'cerulean',
     createdAt: daysFromNow(-250),
   },
   {
@@ -223,7 +332,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Panduan teknis arsitektur sistem modern, konsistensi data terdistribusi, dan analisis kompleksitas algoritma untuk insinyur perangkat lunak.',
     coverImage: COVER_ASSETS.science,
-    accentTone: 'espresso',
+    accentTone: 'ocean',
     createdAt: daysFromNow(-220),
   },
   {
@@ -243,7 +352,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Rekonstruksi sejarah perdagangan rempah abad ke-14 hingga ke-17 berdasarkan naskah pelayaran, catatan syahbandar, dan temuan arkeologi.',
     coverImage: COVER_ASSETS.literature,
-    accentTone: 'sand',
+    accentTone: 'cerulean',
     createdAt: daysFromNow(-200),
   },
   {
@@ -263,7 +372,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Kerangka strategis bagi perusahaan dan lembaga publik untuk bertransisi menuju rantai pasok rendah karbon dan efisiensi sumber daya.',
     coverImage: COVER_ASSETS.architecture,
-    accentTone: 'olive',
+    accentTone: 'turquoise',
     createdAt: daysFromNow(-180),
   },
   {
@@ -283,7 +392,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Prinsip proporsi halaman klasik, ritme vertikal, hierarki huruf serif dan sans-serif, serta penerapannya pada media cetak maupun layar.',
     coverImage: COVER_ASSETS.architecture,
-    accentTone: 'sand',
+    accentTone: 'sky',
     createdAt: daysFromNow(-160),
   },
   {
@@ -303,7 +412,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Interpretasi praktis filsafat Stoa dalam mengambil keputusan organisasi di bawah tekanan tanpa kehilangan empati dan kejernihan berpikir.',
     coverImage: COVER_ASSETS.philosophy,
-    accentTone: 'sage',
+    accentTone: 'turquoise',
     createdAt: daysFromNow(-140),
   },
   {
@@ -323,7 +432,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Metodologi penemuan produk, validasi hipotesis melalui wawancara kualitatif, serta pengukuran metrik retensi yang bermakna.',
     coverImage: COVER_ASSETS.science,
-    accentTone: 'olive',
+    accentTone: 'cerulean',
     createdAt: daysFromNow(-100),
   },
   {
@@ -343,7 +452,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Kumpulan sajak liris tentang keseharian kota pelabuhan, perjumpaan lintas budaya, dan ketenangan sore hari di beranda kayu.',
     coverImage: COVER_ASSETS.literature,
-    accentTone: 'espresso',
+    accentTone: 'ocean',
     createdAt: daysFromNow(-85),
   },
   {
@@ -363,7 +472,7 @@ export const INITIAL_BOOKS: Book[] = [
     description:
       'Koleksi salinan manuskrip diplomatik abad ke-18 yang kini didigitalkan untuk keperluan studi referensi di ruang baca khusus.',
     coverImage: COVER_ASSETS.philosophy,
-    accentTone: 'espresso',
+    accentTone: 'ocean',
     createdAt: daysFromNow(-60),
   },
 ];
@@ -514,7 +623,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     fineAmount: 4000,
     extendedCount: 0,
   },
-  // Historical transactions across past 5 months for realistic chart statistics
+  // Historical transactions
   {
     id: 'tx-112',
     transactionCode: 'TRX-2610-018',
@@ -603,6 +712,14 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
 
 export const INITIAL_ACTIVITIES: ActivityLog[] = [
   {
+    id: 'act-new-books',
+    type: 'book_added',
+    actorName: 'Fadhila Ilmi',
+    description:
+      'Menambahkan 5 koleksi terbaru: Bumi Manusia, Laut Bercerita, Filosofi Teras, Risalah Tuntunan Shalat Lengkap, dan Step by Step Skripsimu.',
+    timestamp: minutesAgo(8),
+  },
+  {
     id: 'act-1',
     type: 'return',
     actorName: 'Bagas Wiratama',
@@ -633,13 +750,5 @@ export const INITIAL_ACTIVITIES: ActivityLog[] = [
     description: 'Meminjam buku "Lembah Kabut di Ujung Musim Hujan" (durasi 14 hari).',
     timestamp: daysFromNow(-2, 9, 45),
     referenceId: 'tx-107',
-  },
-  {
-    id: 'act-5',
-    type: 'book_added',
-    actorName: 'Fadhila Ilmi',
-    description: 'Memperbarui stok koleksi "Manajemen Produk Digital & Riset Pengguna" menjadi 5 eksemplar.',
-    timestamp: daysFromNow(-3, 16, 10),
-    referenceId: 'bk-10',
   },
 ];

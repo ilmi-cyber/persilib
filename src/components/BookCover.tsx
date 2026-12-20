@@ -9,10 +9,10 @@ interface BookCoverProps {
 }
 
 const TONE_MAP: Record<Book['accentTone'], { bg: string; spine: string; text: string }> = {
-  sage: { bg: 'bg-[#EBF2ED]', spine: 'bg-[#4A6B53]', text: 'text-[#241911]' },
-  espresso: { bg: 'bg-[#EFE8DF]', spine: 'bg-[#33251B]', text: 'text-[#241911]' },
-  sand: { bg: 'bg-[#F3ECE0]', spine: 'bg-[#8A6D4B]', text: 'text-[#241911]' },
-  olive: { bg: 'bg-[#E9EFE6]', spine: 'bg-[#5B7052]', text: 'text-[#241911]' },
+  ocean: { bg: 'bg-[#E8EFF5]', spine: 'bg-[#004969]', text: 'text-[#00364F]' },
+  cerulean: { bg: 'bg-[#EAF4FF]', spine: 'bg-[#3086A4]', text: 'text-[#00364F]' },
+  turquoise: { bg: 'bg-[#E5F5F4]', spine: 'bg-[#019B97]', text: 'text-[#00364F]' },
+  sky: { bg: 'bg-[#EEF6FF]', spine: 'bg-[#5A9BD5]', text: 'text-[#00364F]' },
 };
 
 const SIZE_MAP = {
@@ -24,12 +24,12 @@ const SIZE_MAP = {
 
 export const BookCover: React.FC<BookCoverProps> = ({ book, size = 'md', className = '' }) => {
   const [imgFailed, setImgFailed] = useState(false);
-  const tone = TONE_MAP[book.accentTone] || TONE_MAP.sage;
+  const tone = TONE_MAP[book.accentTone] || TONE_MAP.ocean;
 
   if (book.coverImage && !imgFailed) {
     return (
       <div
-        className={`relative overflow-hidden border border-[#E5DDD0] bg-[#F2ECE3] shrink-0 ${SIZE_MAP[size]} ${className}`}
+        className={`relative overflow-hidden border border-[#D3DBE2] bg-[#E8EFF5] shrink-0 ${SIZE_MAP[size]} ${className}`}
       >
         <img
           src={book.coverImage}
@@ -44,10 +44,10 @@ export const BookCover: React.FC<BookCoverProps> = ({ book, size = 'md', classNa
 
   return (
     <div
-      className={`relative overflow-hidden border border-[#E5DDD0] flex flex-col justify-between p-3 shrink-0 ${tone.bg} ${SIZE_MAP[size]} ${className}`}
+      className={`relative overflow-hidden border border-[#D3DBE2] flex flex-col justify-between p-3 shrink-0 ${tone.bg} ${SIZE_MAP[size]} ${className}`}
     >
       <div className={`absolute inset-y-0 left-0 w-1.5 ${tone.spine}`} aria-hidden="true" />
-      <div className="pl-2 flex items-center justify-between text-[#5E4B3C]">
+      <div className="pl-2 flex items-center justify-between text-[#3D5A6C]">
         <BookOpen className="w-3.5 h-3.5 opacity-75" />
       </div>
       <div className="pl-2 space-y-1">
@@ -56,7 +56,7 @@ export const BookCover: React.FC<BookCoverProps> = ({ book, size = 'md', classNa
             <p className={`font-serif font-semibold leading-snug line-clamp-3 text-xs ${tone.text}`}>
               {book.title}
             </p>
-            <p className="text-[11px] text-[#5E4B3C] truncate">{book.author}</p>
+            <p className="text-[11px] text-[#3D5A6C] truncate">{book.author}</p>
           </>
         )}
       </div>

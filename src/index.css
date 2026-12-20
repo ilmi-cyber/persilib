@@ -5,30 +5,36 @@
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-cream: #FAF7F2;
-  --color-linen: #F2ECE3;
-  --color-border-warm: #E5DDD0;
-  --color-sage: #4A6B53;
-  --color-sage-dark: #3B5743;
-  --color-sage-soft: #EBF2ED;
-  --color-espresso: #33251B;
-  --color-cocoa: #5E4B3C;
-  --color-roast: #241911;
+  /* Ocean & Mist Palette (from reference image) */
+  --color-mist: #DDDEE2;
+  --color-canvas: #F2F6F9;
+  --color-surface: #E8EFF5;
+  --color-border-cool: #D3DBE2;
+  --color-sky-ice: #B1D8FF;
+  --color-sky-soft: #EAF4FF;
+  --color-cerulean: #3086A4;
+  --color-cerulean-dark: #236B84;
+  --color-ocean: #004969;
+  --color-ocean-dark: #00364F;
+  --color-turquoise: #019B97;
+  --color-turquoise-dark: #00726F;
+  --color-turquoise-soft: #E5F5F4;
+  --color-slate-ink: #3D5A6C;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #FAF7F2;
-    color: #33251B;
+    background-color: #F2F6F9;
+    color: #00364F;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     margin: 0;
-    background-color: #FAF7F2;
-    color: #33251B;
+    background-color: #F2F6F9;
+    color: #00364F;
   }
 
   h1, h2, h3 {

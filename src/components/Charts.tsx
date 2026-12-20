@@ -18,10 +18,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const data = range === 'monthly' ? monthlyData : dailyData;
-  const maxVal = Math.max(
-    4,
-    ...data.map((d) => Math.max(d.borrowed, d.returned))
-  );
+  const maxVal = Math.max(4, ...data.map((d) => Math.max(d.borrowed, d.returned)));
 
   const chartHeight = 200;
   const chartWidth = 620;
@@ -35,33 +32,33 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
   const yTicks = [0, Math.ceil(maxVal / 2), maxVal];
 
   return (
-    <div className="bg-white border border-[#E5DDD0] rounded-xl p-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#E5DDD0]">
+    <div className="bg-white border border-[#D3DBE2] rounded-xl p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#D3DBE2]">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-[#33251B]">{title}</h3>
-          <p className="text-xs text-[#5E4B3C] mt-0.5">{subtitle}</p>
+          <h3 className="font-serif text-lg font-semibold text-[#004969]">{title}</h3>
+          <p className="text-xs text-[#3D5A6C] mt-0.5">{subtitle}</p>
         </div>
 
         <div className="flex items-center gap-4 self-start sm:self-auto">
-          <div className="flex items-center gap-4 text-xs text-[#5E4B3C]">
+          <div className="flex items-center gap-4 text-xs text-[#3D5A6C]">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-xs bg-[#4A6B53]" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#019B97]" aria-hidden="true" />
               Peminjaman
             </span>
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-xs bg-[#33251B]" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-xs bg-[#004969]" aria-hidden="true" />
               Pengembalian
             </span>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-[#F2ECE3] rounded-lg border border-[#E5DDD0]">
+          <div className="flex items-center gap-1 p-1 bg-[#E8EFF5] rounded-lg border border-[#D3DBE2]">
             <button
               type="button"
               onClick={() => setRange('monthly')}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 range === 'monthly'
-                  ? 'bg-white text-[#33251B] shadow-xs'
-                  : 'text-[#5E4B3C] hover:text-[#33251B]'
+                  ? 'bg-white text-[#004969] shadow-xs'
+                  : 'text-[#3D5A6C] hover:text-[#004969]'
               }`}
             >
               6 Bulan
@@ -71,8 +68,8 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
               onClick={() => setRange('daily')}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 range === 'daily'
-                  ? 'bg-white text-[#33251B] shadow-xs'
-                  : 'text-[#5E4B3C] hover:text-[#33251B]'
+                  ? 'bg-white text-[#004969] shadow-xs'
+                  : 'text-[#3D5A6C] hover:text-[#004969]'
               }`}
             >
               7 Hari
@@ -98,7 +95,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                   y1={y}
                   x2={chartWidth - padRight}
                   y2={y}
-                  stroke="#E5DDD0"
+                  stroke="#DDDEE2"
                   strokeDasharray={tick === 0 ? undefined : '3 3'}
                   strokeWidth={1}
                 />
@@ -106,7 +103,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                   x={padLeft - 8}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-[#5E4B3C] text-[10px] font-mono tabular-nums"
+                  className="fill-[#3D5A6C] text-[10px] font-mono tabular-nums"
                 >
                   {tick}
                 </text>
@@ -148,7 +145,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                     width={groupWidth - 8}
                     height={innerHeight}
                     rx={6}
-                    fill="#FAF7F2"
+                    fill="#EAF4FF"
                   />
                 )}
 
@@ -158,7 +155,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                   width={barWidth}
                   height={borrowedH}
                   rx={3}
-                  fill="#4A6B53"
+                  fill="#019B97"
                   opacity={hoveredIndex === null || isHovered ? 1 : 0.65}
                 />
 
@@ -168,7 +165,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                   width={barWidth}
                   height={returnedH}
                   rx={3}
-                  fill="#33251B"
+                  fill="#004969"
                   opacity={hoveredIndex === null || isHovered ? 1 : 0.65}
                 />
 
@@ -177,7 +174,7 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
                   y={chartHeight - 10}
                   textAnchor="middle"
                   className={`text-[11px] font-medium ${
-                    isHovered ? 'fill-[#33251B]' : 'fill-[#5E4B3C]'
+                    isHovered ? 'fill-[#004969]' : 'fill-[#3D5A6C]'
                   }`}
                 >
                   {point.label}
@@ -187,16 +184,15 @@ export const BorrowingChart: React.FC<BorrowingChartProps> = ({
           })}
         </svg>
 
-        {/* Accessible hover / active summary strip */}
-        <div className="mt-3 pt-3 border-t border-[#E5DDD0] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5E4B3C]">
+        <div className="mt-3 pt-3 border-t border-[#D3DBE2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#3D5A6C]">
           {hoveredIndex !== null && data[hoveredIndex] ? (
-            <div className="flex items-center gap-3 font-medium text-[#33251B]">
+            <div className="flex items-center gap-3 font-medium text-[#004969]">
               <span>Periode {data[hoveredIndex].label}:</span>
-              <span className="font-mono tabular-nums text-[#4A6B53]">
+              <span className="font-mono tabular-nums text-[#00726F]">
                 {data[hoveredIndex].borrowed} Peminjaman
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#33251B]">
+              <span className="font-mono tabular-nums text-[#004969]">
                 {data[hoveredIndex].returned} Pengembalian
               </span>
             </div>
@@ -228,17 +224,17 @@ export const CategoryDistributionChart: React.FC<CategoryDistributionProps> = ({
   );
 
   return (
-    <div className="bg-white border border-[#E5DDD0] rounded-xl p-6 flex flex-col justify-between">
+    <div className="bg-white border border-[#D3DBE2] rounded-xl p-6 flex flex-col justify-between">
       <div>
-        <div className="pb-4 border-b border-[#E5DDD0]">
-          <h3 className="font-serif text-lg font-semibold text-[#33251B]">{title}</h3>
-          <p className="text-xs text-[#5E4B3C] mt-0.5">
+        <div className="pb-4 border-b border-[#D3DBE2]">
+          <h3 className="font-serif text-lg font-semibold text-[#004969]">{title}</h3>
+          <p className="text-xs text-[#3D5A6C] mt-0.5">
             Distribusi frekuensi peminjaman berdasarkan bidang ilmu
           </p>
         </div>
 
         {items.length === 0 ? (
-          <p className="py-10 text-center text-sm text-[#5E4B3C]">
+          <p className="py-10 text-center text-sm text-[#3D5A6C]">
             Belum ada data kategori peminjaman.
           </p>
         ) : (
@@ -247,24 +243,24 @@ export const CategoryDistributionChart: React.FC<CategoryDistributionProps> = ({
               const pct = Math.round((item.count / total) * 100);
               const barColor =
                 idx === 0
-                  ? 'bg-[#4A6B53]'
+                  ? 'bg-[#004969]'
                   : idx === 1
-                  ? 'bg-[#33251B]'
+                  ? 'bg-[#019B97]'
                   : idx === 2
-                  ? 'bg-[#7A8F7E]'
-                  : 'bg-[#9C8570]';
+                  ? 'bg-[#3086A4]'
+                  : 'bg-[#7BB7D9]';
 
               return (
                 <div key={item.category} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#33251B] truncate pr-3">
+                    <span className="font-medium text-[#00364F] truncate pr-3">
                       {item.category}
                     </span>
-                    <span className="font-mono tabular-nums text-[#5E4B3C] shrink-0">
+                    <span className="font-mono tabular-nums text-[#3D5A6C] shrink-0">
                       {item.count} ({pct}%)
                     </span>
                   </div>
-                  <div className="h-2 w-full bg-[#F2ECE3] rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-[#E8EFF5] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${Math.max(4, pct)}%` }}
@@ -277,9 +273,9 @@ export const CategoryDistributionChart: React.FC<CategoryDistributionProps> = ({
         )}
       </div>
 
-      <div className="mt-6 pt-4 border-t border-[#E5DDD0] flex items-center justify-between text-xs text-[#5E4B3C]">
+      <div className="mt-6 pt-4 border-t border-[#D3DBE2] flex items-center justify-between text-xs text-[#3D5A6C]">
         <span>Total Sirkulasi Tercatat</span>
-        <span className="font-mono font-semibold tabular-nums text-[#33251B]">
+        <span className="font-mono font-semibold tabular-nums text-[#004969]">
           {items.reduce((sum, i) => sum + i.count, 0)} transaksi
         </span>
       </div>

@@ -11,9 +11,9 @@ import {
   X,
   BookMarked,
   RotateCcw,
-  RefreshCw,
   CheckCircle2,
   AlertCircle,
+  Camera,
 } from 'lucide-react';
 import {
   ActivityLog,
@@ -49,6 +49,8 @@ import {
   BookFormModal,
   DeleteConfirmModal,
 } from './components/BookModals';
+import { UserAvatar } from './components/UserAvatar';
+import { AvatarUploadModal } from './components/AvatarUploadModal';
 
 const STORAGE_KEYS = {
   users: 'ilmie_lib_v1_users',
@@ -68,6 +70,29 @@ function loadStored<T>(key: string, fallback: T): T {
   }
 }
 
+function normalizeBookTone(tone: string): Book['accentTone'] {
+  if (tone === 'ocean' || tone === 'cerulean' || tone === 'turquoise' || tone === 'sky') {
+    return tone;
+  }
+  if (tone === 'sage') return 'turquoise';
+  if (tone === 'sand') return 'sky';
+  if (tone === 'olive') return 'cerulean';
+  return 'ocean';
+}
+
+function loadMergedBooks(): Book[] {
+  const stored = loadStored<Book[] | null>(STORAGE_KEYS.books, null);
+  if (!stored || stored.length === 0) return INITIAL_BOOKS;
+
+  const existingIds = new Set(stored.map((b) => b.id));
+  const missingSeeds = INITIAL_BOOKS.filter((seed) => !existingIds.has(seed.id));
+  const normalizedExisting = stored.map((b) => ({
+    ...b,
+    accentTone: normalizeBookTone(b.accentTone),
+  }));
+  return [...missingSeeds, ...normalizedExisting];
+}
+
 interface ToastMessage {
   id: string;
   text: string;
@@ -76,7 +101,7 @@ interface ToastMessage {
 
 export default function App() {
   const [users, setUsers] = useState<User[]>(() => loadStored(STORAGE_KEYS.users, INITIAL_USERS));
-  const [books, setBooks] = useState<Book[]>(() => loadStored(STORAGE_KEYS.books, INITIAL_BOOKS));
+  const [books, setBooks] = useState<Book[]>(() => loadMergedBooks());
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     loadStored(STORAGE_KEYS.transactions, INITIAL_TRANSACTIONS)
   );
@@ -98,6 +123,7 @@ export default function App() {
   const [editingBook, setEditingBook] = useState<Book | null>(null);
   const [deletingBook, setDeletingBook] = useState<Book | null>(null);
   const [isNewBorrowOpen, setIsNewBorrowOpen] = useState(false);
+  const [avatarTargetUserId, setAvatarTargetUserId] = useState<string | null>(null);
 
   // Persist changes
   useEffect(() => {
@@ -120,7 +146,7 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.sessionUserId, JSON.stringify(sessionUserId));
   }, [sessionUserId]);
 
-  // Auto-refresh live clock tick every 30s so relative timestamps & due alerts stay current
+  // Auto-refresh live clock tick every 30s
   const [, setTick] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setTick((t) => t + 1), 30000);
@@ -138,6 +164,19 @@ export default function App() {
   const currentUser = useMemo(
     () => users.find((u) => u.id === sessionUserId) || null,
     [users, sessionUserId]
+  );
+
+  const avatarTargetUser = useMemo(
+    () => users.find((u) => u.id === avatarTargetUserId) || null,
+    [users, avatarTargetUserId]
+  );
+
+  const latestBooks = useMemo(
+    () =>
+      [...books]
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 5),
+    [books]
   );
 
   const allNotifications = useMemo(
@@ -179,7 +218,7 @@ export default function App() {
       return { ok: false, message: 'Email atau kata sandi salah.' };
     }
     if (!found.isActive) {
-      return { ok: false, message: 'Akun anggota ini sedang dinonaktifkan oleh Admin.' };
+      return { ok: false, message: 'Akun pemustaka ini sedang dinonaktifkan oleh Pustakawan.' };
     }
     setSessionUserId(found.id);
     setActiveNav('dashboard');
@@ -194,6 +233,7 @@ export default function App() {
     role: UserRole;
     affiliation: string;
     phone: string;
+    avatarUrl?: string;
   }) => {
     if (users.some((u) => u.email.toLowerCase() === payload.email.toLowerCase())) {
       return { ok: false, message: 'Email sudah terdaftar di sistem.' };
@@ -210,6 +250,7 @@ export default function App() {
       role: payload.role,
       affiliation: payload.affiliation,
       phone: payload.phone,
+      avatarUrl: payload.avatarUrl,
       joinedAt: new Date().toISOString(),
       isActive: true,
     };
@@ -219,19 +260,10 @@ export default function App() {
     pushActivity(
       'member_joined',
       newUser.name,
-      `Akun ${newUser.role === UserRole.ADMIN ? 'Admin' : 'Member'} baru (${newUser.name}) terdaftar.`
+      `Akun ${newUser.role === UserRole.ADMIN ? 'Pustakawan' : 'Pemustaka'} baru (${newUser.name}) terdaftar.`
     );
     showToast(`Akun ${newUser.name} berhasil dibuat!`);
     return { ok: true };
-  };
-
-  const handleQuickDemo = (role: UserRole) => {
-    const target = users.find((u) => u.role === role && u.isActive);
-    if (target) {
-      setSessionUserId(target.id);
-      setActiveNav('dashboard');
-      showToast(`Masuk sebagai ${target.name} (${role === UserRole.ADMIN ? 'Admin' : 'Member'}).`);
-    }
   };
 
   const handleLogout = () => {
@@ -240,12 +272,21 @@ export default function App() {
     setMobileMenuOpen(false);
   };
 
+  // Avatar update handler (Admin or Member)
+  const handleUpdateUserAvatar = (userId: string, avatarUrl: string | undefined) => {
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, avatarUrl } : u)));
+    const target = users.find((u) => u.id === userId);
+    showToast(
+      avatarUrl
+        ? `Foto profil ${target?.name ?? 'akun'} berhasil diperbarui.`
+        : `Foto profil ${target?.name ?? 'akun'} dihapus.`
+    );
+  };
+
   // Book CRUD
   const handleSaveBook = (bookData: Omit<Book, 'id' | 'createdAt'>, existingId?: string) => {
     if (existingId) {
-      setBooks((prev) =>
-        prev.map((b) => (b.id === existingId ? { ...b, ...bookData } : b))
-      );
+      setBooks((prev) => prev.map((b) => (b.id === existingId ? { ...b, ...bookData } : b)));
       pushActivity(
         'book_updated',
         currentUser?.name || 'Admin',
@@ -299,9 +340,7 @@ export default function App() {
       return;
     }
 
-    const activeUserLoans = transactions.filter(
-      (t) => t.userId === userId && !t.returnDate
-    );
+    const activeUserLoans = transactions.filter((t) => t.userId === userId && !t.returnDate);
     if (activeUserLoans.length >= 5) {
       showToast(`${borrower.name} sudah mencapai batas maksimal 5 pinjaman aktif.`, 'error');
       return;
@@ -390,7 +429,7 @@ export default function App() {
 
     pushActivity(
       'return',
-      member?.name || currentUser?.name || 'Anggota',
+      member?.name || currentUser?.name || 'Pemustaka',
       `Mengembalikan buku "${book?.title ?? 'Buku'}"${
         finalFine > 0 ? ` dengan denda ${formatRupiah(finalFine)}` : ' tepat waktu'
       }.`,
@@ -424,7 +463,7 @@ export default function App() {
 
     pushActivity(
       'extend',
-      currentUser?.name || 'Anggota',
+      currentUser?.name || 'Pemustaka',
       `Memperpanjang masa pinjam "${book?.title ?? 'Buku'}" (+7 hari).`,
       tx.id
     );
@@ -433,10 +472,8 @@ export default function App() {
 
   // Member management
   const handleToggleMemberStatus = (userId: string) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, isActive: !u.isActive } : u))
-    );
-    showToast('Status keanggotaan diperbarui.');
+    setUsers((prev) => prev.map((u) => (u.id === userId ? { ...u, isActive: !u.isActive } : u)));
+    showToast('Status keanggotaan pemustaka diperbarui.');
   };
 
   const handleAddMember = (payload: {
@@ -445,6 +482,7 @@ export default function App() {
     affiliation: string;
     phone: string;
     password: string;
+    avatarUrl?: string;
   }) => {
     if (users.some((u) => u.email.toLowerCase() === payload.email.toLowerCase())) {
       return { ok: false, message: 'Email tersebut sudah terdaftar.' };
@@ -460,28 +498,14 @@ export default function App() {
       role: UserRole.MEMBER,
       affiliation: payload.affiliation,
       phone: payload.phone,
+      avatarUrl: payload.avatarUrl,
       joinedAt: new Date().toISOString(),
       isActive: true,
     };
     setUsers((prev) => [...prev, newMember]);
-    pushActivity('member_joined', newMember.name, `Member baru "${newMember.name}" didaftarkan.`);
-    showToast(`Member "${newMember.name}" berhasil ditambahkan.`);
+    pushActivity('member_joined', newMember.name, `Pemustaka baru "${newMember.name}" didaftarkan.`);
+    showToast(`Pemustaka "${newMember.name}" berhasil ditambahkan.`);
     return { ok: true };
-  };
-
-  const handleSwitchDemoRole = () => {
-    if (!currentUser) return;
-    const nextRole =
-      currentUser.role === UserRole.ADMIN ? UserRole.MEMBER : UserRole.ADMIN;
-    const target = users.find((u) => u.role === nextRole && u.isActive);
-    if (target) {
-      setSessionUserId(target.id);
-      setActiveNav('dashboard');
-      setNotifOpen(false);
-      showToast(
-        `Beralih ke akun ${target.name} (${nextRole === UserRole.ADMIN ? 'Admin' : 'Member'}).`
-      );
-    }
   };
 
   const handleResetDemo = () => {
@@ -489,7 +513,7 @@ export default function App() {
     setBooks(INITIAL_BOOKS);
     setTransactions(INITIAL_TRANSACTIONS);
     setActivities(INITIAL_ACTIVITIES);
-    showToast('Data simulasi perpustakaan telah dipulihkan ke kondisi awal.');
+    showToast('Data perpustakaan telah dipulihkan ke kondisi awal.');
   };
 
   if (!currentUser) {
@@ -500,11 +524,10 @@ export default function App() {
           onRegister={handleRegister}
           totalBooks={books.length}
           totalMembers={users.filter((u) => u.role === UserRole.MEMBER).length}
-          onQuickDemo={handleQuickDemo}
-          users={users}
+          latestBooks={latestBooks}
         />
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#33251B] text-white text-xs font-medium shadow-lg">
+          <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-[#004969] text-white text-xs font-medium shadow-lg">
             {toast.text}
           </div>
         )}
@@ -523,7 +546,7 @@ export default function App() {
           label: 'Peminjaman & Monitor',
           icon: <ArrowLeftRight className="w-4 h-4" />,
         },
-        { id: 'members', label: 'Data Member', icon: <Users className="w-4 h-4" /> },
+        { id: 'members', label: 'Data Pemustaka', icon: <Users className="w-4 h-4" /> },
         { id: 'reports', label: 'Laporan & Export', icon: <FileBarChart2 className="w-4 h-4" /> },
       ]
     : [
@@ -544,14 +567,14 @@ export default function App() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#33251B] flex">
+    <div className="min-h-screen bg-[#F2F6F9] text-[#00364F] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#E5DDD0] z-30">
-        <div className="h-16 px-6 flex items-center gap-3 border-b border-[#E5DDD0]">
-          <div className="w-8 h-8 rounded-lg bg-[#4A6B53] text-white flex items-center justify-center shrink-0">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#D3DBE2] z-30">
+        <div className="h-16 px-6 flex items-center gap-3 border-b border-[#D3DBE2]">
+          <div className="w-8 h-8 rounded-lg bg-[#004969] text-[#B1D8FF] flex items-center justify-center shrink-0">
             <BookMarked className="w-4 h-4" />
           </div>
-          <span className="font-serif text-lg font-semibold text-[#33251B] whitespace-nowrap">
+          <span className="font-serif text-lg font-semibold text-[#004969] whitespace-nowrap">
             Ilmie Library
           </span>
         </div>
@@ -566,55 +589,63 @@ export default function App() {
                 onClick={() => setActiveNav(item.id)}
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   isActive
-                    ? 'bg-[#EBF2ED] text-[#3B5743] font-semibold'
-                    : 'text-[#5E4B3C] hover:bg-[#FAF7F2] hover:text-[#33251B]'
+                    ? 'bg-[#EAF4FF] text-[#004969] font-semibold'
+                    : 'text-[#3D5A6C] hover:bg-[#F2F6F9] hover:text-[#004969]'
                 }`}
               >
-                {item.icon}
+                <span className={isActive ? 'text-[#019B97]' : 'text-[#3D5A6C]'}>{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* User Profile & Utility Actions */}
-        <div className="p-4 border-t border-[#E5DDD0] space-y-3">
-          <div className="px-2">
-            <p className="text-xs font-semibold text-[#33251B] truncate">{currentUser.name}</p>
-            <p className="text-[11px] text-[#5E4B3C] truncate">
-              {isAdmin ? 'Admin Pustakawan' : 'Member Aktif'} ·{' '}
-              <span className="font-mono">{currentUser.memberCode}</span>
-            </p>
-          </div>
+        {/* User Profile & Upload Photo Trigger */}
+        <div className="p-4 border-t border-[#D3DBE2] space-y-3">
+          <button
+            type="button"
+            onClick={() => setAvatarTargetUserId(currentUser.id)}
+            title="Klik untuk upload atau ganti foto profil wajah"
+            className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-[#F2F6F9] transition-colors text-left cursor-pointer group"
+          >
+            <div className="relative shrink-0">
+              <UserAvatar user={currentUser} size="md" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#004969] text-white flex items-center justify-center border-2 border-white group-hover:bg-[#019B97] transition-colors">
+                <Camera className="w-2.5 h-2.5" />
+              </span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#004969] truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-[#3D5A6C] truncate">
+                {isAdmin ? 'Pustakawan' : 'Pemustaka'} ·{' '}
+                <span className="font-mono">{currentUser.memberCode}</span>
+              </p>
+              <p className="text-[10px] font-medium text-[#3086A4] group-hover:underline">
+                Ubah foto profil
+              </p>
+            </div>
+          </button>
 
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={handleSwitchDemoRole}
-              className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#33251B] bg-[#FAF7F2] hover:bg-[#F2ECE3] border border-[#E5DDD0] rounded-lg cursor-pointer whitespace-nowrap"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-[#4A6B53]" />
-              Beralih ke {isAdmin ? 'Member' : 'Admin'}
-            </button>
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
+            {isAdmin && (
               <button
                 type="button"
                 onClick={handleResetDemo}
-                title="Pulihkan data dummy awal"
-                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-medium text-[#5E4B3C] hover:text-[#33251B] hover:bg-[#FAF7F2] rounded-lg cursor-pointer whitespace-nowrap"
+                title="Pulihkan data awal"
+                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-medium text-[#3D5A6C] hover:text-[#004969] hover:bg-[#F2F6F9] rounded-lg cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset Demo
+                Reset Data
               </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2] rounded-lg cursor-pointer whitespace-nowrap"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Keluar
-              </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 text-[11px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2] rounded-lg cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Keluar
+            </button>
           </div>
         </div>
       </aside>
@@ -623,23 +654,23 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#241911]/40"
+            className="fixed inset-0 bg-[#00364F]/45"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#E5DDD0] z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-[#E5DDD0]">
+          <aside className="relative w-72 max-w-[82vw] bg-white h-full flex flex-col border-r border-[#D3DBE2] z-10">
+            <div className="h-16 px-5 flex items-center justify-between border-b border-[#D3DBE2]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#4A6B53] text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#004969] text-[#B1D8FF] flex items-center justify-center">
                   <BookMarked className="w-4 h-4" />
                 </div>
-                <span className="font-serif text-lg font-semibold text-[#33251B]">
+                <span className="font-serif text-lg font-semibold text-[#004969]">
                   Ilmie Library
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 rounded-lg text-[#5E4B3C]"
+                className="p-1.5 rounded-lg text-[#3D5A6C]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -656,8 +687,8 @@ export default function App() {
                   }}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-medium cursor-pointer ${
                     activeNav === item.id
-                      ? 'bg-[#EBF2ED] text-[#3B5743] font-semibold'
-                      : 'text-[#5E4B3C] hover:bg-[#FAF7F2]'
+                      ? 'bg-[#EAF4FF] text-[#004969] font-semibold'
+                      : 'text-[#3D5A6C] hover:bg-[#F2F6F9]'
                   }`}
                 >
                   {item.icon}
@@ -666,14 +697,22 @@ export default function App() {
               ))}
             </nav>
 
-            <div className="p-4 border-t border-[#E5DDD0] space-y-2">
-              <p className="text-xs font-semibold text-[#33251B]">{currentUser.name}</p>
+            <div className="p-4 border-t border-[#D3DBE2] space-y-2.5">
               <button
                 type="button"
-                onClick={handleSwitchDemoRole}
-                className="w-full py-2 px-3 text-xs font-medium bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg text-left"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setAvatarTargetUserId(currentUser.id);
+                }}
+                className="w-full flex items-center gap-2.5 text-left"
               >
-                Beralih ke {isAdmin ? 'Member' : 'Admin'}
+                <UserAvatar user={currentUser} size="sm" />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#004969] truncate">
+                    {currentUser.name}
+                  </p>
+                  <p className="text-[11px] text-[#3086A4]">Ubah foto profil</p>
+                </div>
               </button>
               <button
                 type="button"
@@ -690,22 +729,22 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="h-16 bg-white border-b border-[#E5DDD0] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <header className="h-16 bg-white border-b border-[#D3DBE2] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu navigasi"
-              className="lg:hidden p-2 rounded-lg text-[#33251B] hover:bg-[#F2ECE3] cursor-pointer"
+              className="lg:hidden p-2 rounded-lg text-[#004969] hover:bg-[#E8EFF5] cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2 text-xs text-[#5E4B3C] truncate">
-              <span className="hidden sm:inline font-medium text-[#33251B]">Ilmie Library</span>
+            <div className="flex items-center gap-2 text-xs text-[#3D5A6C] truncate">
+              <span className="hidden sm:inline font-medium text-[#004969]">Ilmie Library</span>
               <span className="hidden sm:inline" aria-hidden="true">
                 /
               </span>
-              <span className="font-medium text-[#4A6B53] truncate">{activeNavLabel}</span>
+              <span className="font-medium text-[#3086A4] truncate">{activeNavLabel}</span>
             </div>
           </div>
 
@@ -714,7 +753,7 @@ export default function App() {
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
               aria-label="Notifikasi jatuh tempo dan keterlambatan"
-              className="relative p-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] hover:bg-[#F2ECE3] text-[#33251B] cursor-pointer"
+              className="relative p-2 rounded-lg border border-[#D3DBE2] bg-[#F2F6F9] hover:bg-[#EAF4FF] text-[#004969] cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {visibleNotifications.length > 0 && (
@@ -726,8 +765,17 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setAvatarTargetUserId(currentUser.id)}
+              title="Pengaturan foto profil wajah"
+              className="cursor-pointer rounded-full focus:outline-none focus:ring-2 focus:ring-[#3086A4]"
+            >
+              <UserAvatar user={currentUser} size="sm" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setActiveNav('catalog')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#4A6B53] hover:bg-[#3B5743] rounded-lg cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#004969] hover:bg-[#00364F] rounded-lg cursor-pointer whitespace-nowrap"
             >
               <BookOpen className="w-3.5 h-3.5" />
               Cari Buku
@@ -735,30 +783,30 @@ export default function App() {
 
             {/* Notifications Popover */}
             {notifOpen && (
-              <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-[#E5DDD0] rounded-xl shadow-xl z-40 overflow-hidden">
-                <div className="px-4 py-3 border-b border-[#E5DDD0] flex items-center justify-between bg-[#FAF7F2]">
-                  <span className="text-xs font-semibold text-[#33251B]">
+              <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-[#D3DBE2] rounded-xl shadow-xl z-40 overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#D3DBE2] flex items-center justify-between bg-[#F2F6F9]">
+                  <span className="text-xs font-semibold text-[#004969]">
                     Notifikasi Jatuh Tempo ({visibleNotifications.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => setNotifOpen(false)}
-                    className="text-xs text-[#5E4B3C] hover:text-[#33251B] cursor-pointer"
+                    className="text-xs text-[#3D5A6C] hover:text-[#004969] cursor-pointer"
                   >
                     Tutup
                   </button>
                 </div>
 
                 {visibleNotifications.length === 0 ? (
-                  <p className="p-6 text-xs text-center text-[#5E4B3C]">
+                  <p className="p-6 text-xs text-center text-[#3D5A6C]">
                     Tidak ada pengingat jatuh tempo atau keterlambatan saat ini.
                   </p>
                 ) : (
-                  <div className="max-h-80 overflow-y-auto divide-y divide-[#E5DDD0]">
+                  <div className="max-h-80 overflow-y-auto divide-y divide-[#D3DBE2]">
                     {visibleNotifications.map((n) => (
-                      <div key={n.id} className="p-3.5 space-y-1.5 hover:bg-[#FAF7F2]">
+                      <div key={n.id} className="p-3.5 space-y-1.5 hover:bg-[#F2F6F9]">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs font-semibold text-[#33251B]">{n.bookTitle}</p>
+                          <p className="text-xs font-semibold text-[#00364F]">{n.bookTitle}</p>
                           <span
                             className={`text-[10px] font-semibold shrink-0 ${
                               n.severity === 'overdue' ? 'text-[#B91C1C]' : 'text-[#B45309]'
@@ -767,7 +815,7 @@ export default function App() {
                             {n.severity === 'overdue' ? 'TERLAMBAT' : 'SEGERA TEMPO'}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#5E4B3C]">
+                        <p className="text-[11px] text-[#3D5A6C]">
                           {isAdmin ? `${n.memberName} · ` : ''}
                           {n.message}
                         </p>
@@ -778,7 +826,7 @@ export default function App() {
                               handleReturnBook(n.transactionId);
                               setNotifOpen(false);
                             }}
-                            className="text-[11px] font-medium text-[#4A6B53] hover:underline cursor-pointer"
+                            className="text-[11px] font-medium text-[#3086A4] hover:underline cursor-pointer"
                           >
                             Kembalikan Buku
                           </button>
@@ -788,7 +836,7 @@ export default function App() {
                               setActiveNav('transactions');
                               setNotifOpen(false);
                             }}
-                            className="text-[11px] text-[#5E4B3C] hover:underline cursor-pointer"
+                            className="text-[11px] text-[#3D5A6C] hover:underline cursor-pointer"
                           >
                             Lihat Transaksi
                           </button>
@@ -822,6 +870,7 @@ export default function App() {
                   setEditingBook(null);
                   setBookFormOpen(true);
                 }}
+                onSelectBook={setDetailBook}
               />
             ) : (
               <MemberDashboard
@@ -833,6 +882,7 @@ export default function App() {
                 onReturnBook={handleReturnBook}
                 onExtendBook={handleExtendBook}
                 onSelectBook={setDetailBook}
+                onOpenAvatarModal={() => setAvatarTargetUserId(currentUser.id)}
               />
             ))}
 
@@ -872,6 +922,8 @@ export default function App() {
               users={users}
               transactions={transactions}
               onToggleMemberStatus={handleToggleMemberStatus}
+              onUpdateMemberAvatar={handleUpdateUserAvatar}
+              onOpenAvatarForUser={(u) => setAvatarTargetUserId(u.id)}
               onAddMember={handleAddMember}
             />
           )}
@@ -926,6 +978,15 @@ export default function App() {
         onConfirm={handleDeleteBook}
       />
 
+      {avatarTargetUser && (
+        <AvatarUploadModal
+          isOpen={Boolean(avatarTargetUser)}
+          user={avatarTargetUser}
+          onClose={() => setAvatarTargetUserId(null)}
+          onSaveAvatar={(dataUrl) => handleUpdateUserAvatar(avatarTargetUser.id, dataUrl)}
+        />
+      )}
+
       {/* Toast Feedback */}
       {toast && (
         <div
@@ -933,13 +994,13 @@ export default function App() {
           className={`fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-xs font-medium inline-flex items-center gap-2 ${
             toast.tone === 'error'
               ? 'bg-[#991B1B] text-white'
-              : 'bg-[#33251B] text-[#FAF7F2]'
+              : 'bg-[#004969] text-[#F2F6F9]'
           }`}
         >
           {toast.tone === 'error' ? (
             <AlertCircle className="w-4 h-4 shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-[#8FB996] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[#B1D8FF] shrink-0" />
           )}
           <span>{toast.text}</span>
         </div>

@@ -28,11 +28,11 @@ export interface ReportExportPayload {
 export function exportReportToPDF(payload: ReportExportPayload): void {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
 
-  // Editorial header block (Dark Brown & Cream accent)
-  doc.setFillColor(51, 37, 27); // #33251B
+  // Editorial header block (Deep Ocean #004969)
+  doc.setFillColor(0, 73, 105);
   doc.rect(0, 0, doc.internal.pageSize.getWidth(), 78, 'F');
 
-  doc.setTextColor(250, 247, 242);
+  doc.setTextColor(242, 246, 249);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.text('ILMIE LIBRARY', 40, 34);
@@ -64,14 +64,14 @@ export function exportReportToPDF(payload: ReportExportPayload): void {
   let xPos = 40;
   const boxWidth = (doc.internal.pageSize.getWidth() - 80 - 40) / 5;
   kpis.forEach(([label, val]) => {
-    doc.setFillColor(242, 236, 227);
-    doc.setDrawColor(229, 221, 208);
+    doc.setFillColor(232, 239, 245);
+    doc.setDrawColor(211, 219, 226);
     doc.roundedRect(xPos, 96, boxWidth, 48, 4, 4, 'FD');
-    doc.setTextColor(94, 75, 60);
+    doc.setTextColor(61, 90, 108);
     doc.setFontSize(8.5);
     doc.setFont('helvetica', 'normal');
     doc.text(label, xPos + 10, 114);
-    doc.setTextColor(51, 37, 27);
+    doc.setTextColor(0, 73, 105);
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.text(val, xPos + 10, 132);
@@ -120,17 +120,17 @@ export function exportReportToPDF(payload: ReportExportPayload): void {
     styles: {
       fontSize: 8.5,
       cellPadding: 6,
-      textColor: [51, 37, 27],
-      lineColor: [229, 221, 208],
+      textColor: [0, 54, 79],
+      lineColor: [211, 219, 226],
       lineWidth: 0.5,
     },
     headStyles: {
-      fillColor: [74, 107, 83], // Sage Green #4A6B53
+      fillColor: [48, 134, 164], // Ocean Cerulean #3086A4
       textColor: [255, 255, 255],
       fontStyle: 'bold',
     },
     alternateRowStyles: {
-      fillColor: [250, 247, 242],
+      fillColor: [242, 246, 249],
     },
     columnStyles: {
       0: { halign: 'center', cellWidth: 26 },

@@ -22,7 +22,9 @@ export type BookCategory =
   | 'Sains & Teknologi'
   | 'Sastra & Fiksi'
   | 'Sejarah & Budaya'
-  | 'Ekonomi & Manajemen';
+  | 'Ekonomi & Manajemen'
+  | 'Agama & Spiritual'
+  | 'Pendidikan & Akademik';
 
 export interface User {
   id: string;
@@ -35,6 +37,7 @@ export interface User {
   phone: string;
   joinedAt: string;
   isActive: boolean;
+  avatarUrl?: string;
 }
 
 export interface Book {
@@ -53,7 +56,7 @@ export interface Book {
   language: string;
   description: string;
   coverImage?: string;
-  accentTone: 'sage' | 'espresso' | 'sand' | 'olive';
+  accentTone: 'ocean' | 'cerulean' | 'turquoise' | 'sky';
   createdAt: string;
 }
 

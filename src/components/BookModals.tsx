@@ -81,21 +81,21 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#241911]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#00364F]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="book-detail-title"
     >
-      <div className="bg-white border border-[#E5DDD0] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-lg">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5DDD0] sticky top-0 bg-white z-10">
-          <p className="text-xs font-medium text-[#5E4B3C]">
+      <div className="bg-white border border-[#D3DBE2] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#D3DBE2] sticky top-0 bg-white z-10">
+          <p className="text-xs font-medium text-[#3D5A6C]">
             Detail Koleksi · <span className="font-mono">{book.isbn}</span>
           </p>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup detail buku"
-            className="p-1.5 rounded-lg text-[#5E4B3C] hover:text-[#33251B] hover:bg-[#F2ECE3] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#3D5A6C] hover:text-[#004969] hover:bg-[#E8EFF5] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -107,41 +107,41 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
             <div className="flex-1 min-w-0 space-y-4">
               <div>
-                <p className="text-xs font-medium text-[#4A6B53]">{book.category}</p>
+                <p className="text-xs font-medium text-[#00726F]">{book.category}</p>
                 <h2
                   id="book-detail-title"
-                  className="font-serif text-2xl font-semibold text-[#33251B] mt-1 leading-snug"
+                  className="font-serif text-2xl font-semibold text-[#004969] mt-1 leading-snug"
                 >
                   {book.title}
                 </h2>
-                <p className="text-sm text-[#5E4B3C] mt-1">
-                  Oleh <span className="font-medium text-[#33251B]">{book.author}</span>
+                <p className="text-sm text-[#3D5A6C] mt-1">
+                  Oleh <span className="font-medium text-[#00364F]">{book.author}</span>
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#5E4B3C] py-3 border-y border-[#E5DDD0]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#3D5A6C] py-3 border-y border-[#D3DBE2]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5" />
+                  <Calendar className="w-3.5 h-3.5 text-[#3086A4]" />
                   {book.publisher}, <span className="font-mono tabular-nums">{book.year}</span>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" />
+                  <MapPin className="w-3.5 h-3.5 text-[#3086A4]" />
                   {book.shelfLocation}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
-                  <BookOpen className="w-3.5 h-3.5" />
+                  <BookOpen className="w-3.5 h-3.5 text-[#3086A4]" />
                   {book.pages} hlm
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
-                  <Hash className="w-3.5 h-3.5" />
+                  <Hash className="w-3.5 h-3.5 text-[#3086A4]" />
                   Stok {book.availableStock}/{book.totalStock} ({book.status})
                 </span>
               </div>
 
-              <p className="text-sm text-[#33251B] leading-relaxed">{book.description}</p>
+              <p className="text-sm text-[#00364F] leading-relaxed">{book.description}</p>
 
               {/* Borrow Control Box */}
               <div className="pt-2">
@@ -150,26 +150,27 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     Koleksi ini berstatus Arsip Khusus dan hanya dapat dibaca di tempat.
                   </p>
                 ) : alreadyBorrowedByMember ? (
-                  <p className="text-xs font-medium text-[#4A6B53] bg-[#EBF2ED] px-3.5 py-2.5 rounded-lg inline-flex items-center gap-2">
+                  <p className="text-xs font-medium text-[#00726F] bg-[#E5F5F4] px-3.5 py-2.5 rounded-lg inline-flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     Anda sedang meminjam buku ini. Periksa menu Riwayat Transaksi untuk perpanjangan.
                   </p>
                 ) : book.availableStock <= 0 ? (
                   <p className="text-xs font-medium text-[#991B1B] bg-[#FEF2F2] px-3.5 py-2.5 rounded-lg">
-                    Seluruh eksemplar sedang dipinjam. Stok tersedia akan otomatis bertambah saat pengembalian.
+                    Seluruh eksemplar sedang dipinjam. Stok tersedia akan otomatis bertambah saat
+                    pengembalian.
                   </p>
                 ) : (
-                  <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] space-y-3">
+                  <div className="p-4 rounded-xl bg-[#F2F6F9] border border-[#D3DBE2] space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {isAdmin && (
                         <div>
-                          <label className="block text-xs font-medium text-[#33251B] mb-1">
-                            Pinjamkan ke Anggota
+                          <label className="block text-xs font-medium text-[#00364F] mb-1">
+                            Pinjamkan ke Pemustaka
                           </label>
                           <select
                             value={selectedMemberId}
                             onChange={(e) => setSelectedMemberId(e.target.value)}
-                            className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                            className="w-full px-3 py-2 text-xs bg-white border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                           >
                             {activeMembers.map((m) => (
                               <option key={m.id} value={m.id}>
@@ -180,13 +181,13 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         </div>
                       )}
                       <div>
-                        <label className="block text-xs font-medium text-[#33251B] mb-1">
+                        <label className="block text-xs font-medium text-[#00364F] mb-1">
                           Durasi Peminjaman
                         </label>
                         <select
                           value={duration}
                           onChange={(e) => setDuration(Number(e.target.value))}
-                          className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                          className="w-full px-3 py-2 text-xs bg-white border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                         >
                           <option value={7}>7 Hari</option>
                           <option value={14}>14 Hari (Standar)</option>
@@ -194,7 +195,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                         </select>
                       </div>
                       <div className={isAdmin ? 'sm:col-span-2' : ''}>
-                        <label className="block text-xs font-medium text-[#33251B] mb-1">
+                        <label className="block text-xs font-medium text-[#00364F] mb-1">
                           Catatan (Opsional)
                         </label>
                         <input
@@ -202,12 +203,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                           value={notes}
                           onChange={(e) => setNotes(e.target.value)}
                           placeholder="Keperluan studi / referensi..."
-                          className="w-full px-3 py-2 text-xs bg-white border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                          className="w-full px-3 py-2 text-xs bg-white border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                         />
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <span className="text-xs text-[#5E4B3C]">
+                      <span className="text-xs text-[#3D5A6C]">
                         Denda keterlambatan: Rp 2.000/hari setelah jatuh tempo.
                       </span>
                       <button
@@ -222,7 +223,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                           );
                           onClose();
                         }}
-                        className="px-4 py-2 bg-[#4A6B53] hover:bg-[#3B5743] disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="px-4 py-2 bg-[#004969] hover:bg-[#00364F] disabled:opacity-50 text-white text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {isAdmin ? 'Catat Peminjaman' : 'Pinjam Buku Sekarang'}
                       </button>
@@ -234,14 +235,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </div>
 
           {/* Recent Borrowers for this book */}
-          <div className="pt-4 border-t border-[#E5DDD0]">
-            <h3 className="text-sm font-semibold text-[#33251B] mb-3">
+          <div className="pt-4 border-t border-[#D3DBE2]">
+            <h3 className="text-sm font-semibold text-[#004969] mb-3">
               Riwayat Sirkulasi Buku Ini
             </h3>
             {bookHistory.length === 0 ? (
-              <p className="text-xs text-[#5E4B3C]">Belum pernah dipinjam.</p>
+              <p className="text-xs text-[#3D5A6C]">Belum pernah dipinjam.</p>
             ) : (
-              <div className="divide-y divide-[#E5DDD0] border border-[#E5DDD0] rounded-lg">
+              <div className="divide-y divide-[#D3DBE2] border border-[#D3DBE2] rounded-lg">
                 {bookHistory.map((tx) => {
                   const member = users.find((u) => u.id === tx.userId);
                   const eff = getEffectiveTransactionStatus(tx);
@@ -251,20 +252,20 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                       className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[#5E4B3C]">{tx.transactionCode}</span>
+                        <span className="font-mono text-[#3D5A6C]">{tx.transactionCode}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-medium text-[#33251B]">
-                          {member?.name ?? 'Anggota'}
+                        <span className="font-medium text-[#00364F]">
+                          {member?.name ?? 'Pemustaka'}
                         </span>
                       </div>
-                      <div className="flex items-center gap-3 font-mono tabular-nums text-[#5E4B3C]">
+                      <div className="flex items-center gap-3 font-mono tabular-nums text-[#3D5A6C]">
                         <span>Pinjam: {formatDateID(tx.borrowDate)}</span>
                         <span
                           className={`font-sans font-medium ${
                             eff === 'Terlambat'
                               ? 'text-[#B91C1C]'
                               : eff === 'Dikembalikan'
-                              ? 'text-[#2E6F40]'
+                              ? 'text-[#00726F]'
                               : 'text-[#B45309]'
                           }`}
                         >
@@ -279,7 +280,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           </div>
 
           {isAdmin && (onEdit || onDelete) && (
-            <div className="pt-4 border-t border-[#E5DDD0] flex items-center justify-end gap-3">
+            <div className="pt-4 border-t border-[#D3DBE2] flex items-center justify-end gap-3">
               {onEdit && (
                 <button
                   type="button"
@@ -287,7 +288,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     onClose();
                     onEdit(book);
                   }}
-                  className="px-4 py-2 text-xs font-medium text-[#33251B] bg-[#F2ECE3] hover:bg-[#E5DDD0] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-medium text-[#004969] bg-[#E8EFF5] hover:bg-[#DDDEE2] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   Edit Koleksi
@@ -340,7 +341,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
   const [statusArchive, setStatusArchive] = useState(false);
   const [coverImage, setCoverImage] = useState<string>('');
   const [coverFileName, setCoverFileName] = useState<string>('');
-  const [accentTone, setAccentTone] = useState<Book['accentTone']>('sage');
+  const [accentTone, setAccentTone] = useState<Book['accentTone']>('ocean');
   const [description, setDescription] = useState('');
   const [err, setErr] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -365,18 +366,20 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
     } else {
       setTitle('');
       setAuthor('');
-      setIsbn(`978-623-${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}-1`);
+      setIsbn(
+        `978-623-${Math.floor(100 + Math.random() * 899)}-${Math.floor(100 + Math.random() * 899)}-1`
+      );
       setPublisher('Pustaka Ilmie');
       setYear(2026);
-      setCategory('Filsafat & Pemikiran');
-      setShelfLocation('Rak A-03');
+      setCategory('Sastra & Fiksi');
+      setShelfLocation('Rak Utama-06');
       setTotalStock(5);
       setPages(280);
       setLanguage('Indonesia');
       setStatusArchive(false);
       setCoverImage('');
       setCoverFileName('');
-      setAccentTone('sage');
+      setAccentTone('ocean');
       setDescription('');
     }
     setErr('');
@@ -466,7 +469,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
         publisher: publisher.trim() || 'Pustaka Ilmie',
         year: Number(year) || 2026,
         category,
-        shelfLocation: shelfLocation.trim() || 'Rak A-01',
+        shelfLocation: shelfLocation.trim() || 'Rak Utama-01',
         totalStock: Number(totalStock),
         availableStock: newAvailable,
         status: derivedStatus,
@@ -485,20 +488,20 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#241911]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#00364F]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-white border border-[#E5DDD0] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-lg">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5DDD0] sticky top-0 bg-white z-10">
-          <h2 className="font-serif text-lg font-semibold text-[#33251B]">
+      <div className="bg-white border border-[#D3DBE2] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#D3DBE2] sticky top-0 bg-white z-10">
+          <h2 className="font-serif text-lg font-semibold text-[#004969]">
             {editingBook ? 'Edit Koleksi Buku' : 'Tambah Koleksi Buku Baru'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup form buku"
-            className="p-1.5 rounded-lg text-[#5E4B3C] hover:bg-[#F2ECE3] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#3D5A6C] hover:bg-[#E8EFF5] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -513,43 +516,43 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#33251B] mb-1">Judul Buku</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">Judul Buku</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Masukkan judul buku lengkap"
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">Penulis</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">Penulis</label>
               <input
                 type="text"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Nama penulis"
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">ISBN</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">ISBN</label>
               <input
                 type="text"
                 value={isbn}
                 onChange={(e) => setIsbn(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">Kategori</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">Kategori</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as BookCategory)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               >
                 {BOOK_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -560,50 +563,50 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">Penerbit</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">Penerbit</label>
               <input
                 type="text"
                 value={publisher}
                 onChange={(e) => setPublisher(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:col-span-2">
               <div>
-                <label className="block text-xs font-medium text-[#33251B] mb-1">Tahun</label>
+                <label className="block text-xs font-medium text-[#00364F] mb-1">Tahun</label>
                 <input
                   type="number"
                   value={year}
                   onChange={(e) => setYear(Number(e.target.value))}
                   min={1900}
                   max={2030}
-                  className="w-full px-3 py-2 text-sm font-mono bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                  className="w-full px-3 py-2 text-sm font-mono bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#33251B] mb-1">Total Stok</label>
+                <label className="block text-xs font-medium text-[#00364F] mb-1">Total Stok</label>
                 <input
                   type="number"
                   value={totalStock}
                   onChange={(e) => setTotalStock(Number(e.target.value))}
                   min={Math.max(1, borrowedCount)}
-                  className="w-full px-3 py-2 text-sm font-mono bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                  className="w-full px-3 py-2 text-sm font-mono bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#33251B] mb-1">Lokasi Rak</label>
+                <label className="block text-xs font-medium text-[#00364F] mb-1">Lokasi Rak</label>
                 <input
                   type="text"
                   value={shelfLocation}
                   onChange={(e) => setShelfLocation(e.target.value)}
-                  className="w-full px-3 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                  className="w-full px-3 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">
+              <label className="block text-xs font-medium text-[#00364F] mb-1">
                 Jumlah Halaman
               </label>
               <input
@@ -611,12 +614,12 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 value={pages}
                 onChange={(e) => setPages(Number(e.target.value))}
                 min={10}
-                className="w-full px-3.5 py-2 text-sm font-mono bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm font-mono bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#33251B] mb-1">
+              <label className="block text-xs font-medium text-[#00364F] mb-1">
                 Sampul Buku (Format JPG)
               </label>
               <input
@@ -629,7 +632,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
               />
               <div className="flex items-center gap-3">
                 {coverImage ? (
-                  <div className="w-11 h-14 rounded-md overflow-hidden border border-[#E5DDD0] bg-[#FAF7F2] shrink-0">
+                  <div className="w-11 h-14 rounded-md overflow-hidden border border-[#D3DBE2] bg-[#F2F6F9] shrink-0">
                     <img
                       src={coverImage}
                       alt="Pratinjau sampul buku"
@@ -637,8 +640,8 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                     />
                   </div>
                 ) : (
-                  <div className="w-11 h-14 rounded-md border border-dashed border-[#C7BBAE] bg-[#FAF7F2] flex items-center justify-center text-[#5E4B3C] shrink-0">
-                    <ImageIcon className="w-4 h-4 opacity-70" />
+                  <div className="w-11 h-14 rounded-md border border-dashed border-[#3086A4]/50 bg-[#EAF4FF] flex items-center justify-center text-[#3086A4] shrink-0">
+                    <ImageIcon className="w-4 h-4 opacity-80" />
                   </div>
                 )}
 
@@ -647,9 +650,9 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-2 text-xs font-medium text-[#33251B] bg-[#FAF7F2] hover:bg-[#F2ECE3] border border-[#E5DDD0] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="px-3 py-2 text-xs font-medium text-[#004969] bg-[#EAF4FF] hover:bg-[#D8ECFF] border border-[#B1D8FF] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#4A6B53]" />
+                      <Upload className="w-3.5 h-3.5 text-[#3086A4]" />
                       {coverImage ? 'Ganti Sampul (.jpg)' : 'Klik Upload Sampul'}
                     </button>
                     {coverImage && (
@@ -666,7 +669,7 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                       </button>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#5E4B3C] truncate">
+                  <p className="text-[11px] text-[#3D5A6C] truncate">
                     {coverFileName ? coverFileName : 'Hanya file .jpg / .jpeg'}
                   </p>
                 </div>
@@ -674,20 +677,20 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-[#33251B] mb-1">Sinopsis</label>
+              <label className="block text-xs font-medium text-[#00364F] mb-1">Sinopsis</label>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ringkasan isi atau fokus kajian buku..."
-                className="w-full px-3.5 py-2 text-sm bg-[#FAF7F2] border border-[#E5DDD0] rounded-lg focus:outline-none focus:border-[#4A6B53]"
+                className="w-full px-3.5 py-2 text-sm bg-[#F2F6F9] border border-[#D3DBE2] rounded-lg focus:outline-none focus:border-[#3086A4]"
               />
             </div>
 
-            <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-lg bg-[#FAF7F2] border border-[#E5DDD0]">
+            <div className="sm:col-span-2 flex items-center justify-between p-3 rounded-lg bg-[#F2F6F9] border border-[#D3DBE2]">
               <div>
-                <p className="text-xs font-medium text-[#33251B]">Status Arsip Khusus</p>
-                <p className="text-[11px] text-[#5E4B3C]">
+                <p className="text-xs font-medium text-[#00364F]">Status Arsip Khusus</p>
+                <p className="text-[11px] text-[#3D5A6C]">
                   Aktifkan jika buku hanya untuk referensi ruang baca (tidak dipinjamkan).
                 </p>
               </div>
@@ -695,22 +698,22 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 type="checkbox"
                 checked={statusArchive}
                 onChange={(e) => setStatusArchive(e.target.checked)}
-                className="w-4 h-4 accent-[#4A6B53] cursor-pointer"
+                className="w-4 h-4 accent-[#004969] cursor-pointer"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-[#E5DDD0] flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-[#D3DBE2] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-[#5E4B3C] hover:text-[#33251B] bg-[#F2ECE3] rounded-lg cursor-pointer whitespace-nowrap"
+              className="px-4 py-2 text-xs font-medium text-[#3D5A6C] hover:text-[#004969] bg-[#E8EFF5] rounded-lg cursor-pointer whitespace-nowrap"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-medium text-white bg-[#4A6B53] hover:bg-[#3B5743] rounded-lg cursor-pointer whitespace-nowrap"
+              className="px-5 py-2 text-xs font-medium text-white bg-[#004969] hover:bg-[#00364F] rounded-lg cursor-pointer whitespace-nowrap"
             >
               {editingBook ? 'Simpan Perubahan' : 'Simpan Buku'}
             </button>
@@ -738,19 +741,19 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#241911]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#00364F]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="bg-white border border-[#E5DDD0] rounded-2xl w-full max-w-md p-6 shadow-lg space-y-4">
+      <div className="bg-white border border-[#D3DBE2] rounded-2xl w-full max-w-md p-6 shadow-xl space-y-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-serif text-lg font-semibold text-[#33251B]">Hapus Koleksi Buku?</h3>
-            <p className="text-xs text-[#5E4B3C] mt-1">
-              Anda akan menghapus <strong className="text-[#33251B]">{book.title}</strong> dari
+            <h3 className="font-serif text-lg font-semibold text-[#004969]">Hapus Koleksi Buku?</h3>
+            <p className="text-xs text-[#3D5A6C] mt-1">
+              Anda akan menghapus <strong className="text-[#00364F]">{book.title}</strong> dari
               katalog Ilmie Library.
             </p>
           </div>
@@ -767,7 +770,7 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-[#5E4B3C] bg-[#F2ECE3] hover:bg-[#E5DDD0] rounded-lg cursor-pointer"
+            className="px-4 py-2 text-xs font-medium text-[#3D5A6C] bg-[#E8EFF5] hover:bg-[#DDDEE2] rounded-lg cursor-pointer"
           >
             Batal
           </button>
